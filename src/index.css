@@ -63,12 +63,15 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea { border-colo
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--maroon); font-size: 18px; font-weight: 700; letter-spacing: -.7px; white-space: nowrap; }
 .brand-mark { width: 46px; height: 46px; color: var(--maroon); flex: 0 0 auto; border-radius: 12px; overflow: hidden; }
+.brand-wordmark { width: 200px; height: 50px; flex: 0 0 auto; object-fit: contain; object-position: center; }
 .brand-light { color: var(--ivory); }
 .nav-links { display: flex; align-items: center; gap: 29px; }
 .nav-link { position: relative; min-height: 44px; display: inline-flex; align-items: center; color: #625750; font-size: 14px; font-weight: 500; }
 .nav-link::after { position: absolute; content: ""; height: 2px; bottom: 3px; left: 0; right: 0; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .2s ease; }
 .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
 .nav-link.active { color: var(--maroon); font-weight: 700; }
+.notification-pill::after, .user-chip::after { position: absolute; content: ""; inset: -2px; height: auto; border: 1.5px solid var(--gold); border-radius: inherit; background: none; transform: scale(.96); transform-origin: center; opacity: 0; transition: transform .2s ease, opacity .2s ease; pointer-events: none; }
+.notification-pill:hover::after, .notification-pill:focus-visible::after, .user-chip:hover::after, .user-chip:focus-visible::after { transform: scale(1); opacity: 1; }
 .header-actions { display: flex; align-items: center; gap: 18px; }
 .login-link { font-weight: 600; color: var(--maroon); }
 .button {
@@ -83,11 +86,11 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea { border-colo
 .back-button { min-height: 44px; border: 1px solid var(--line); border-radius: 99px; padding: 0 14px; background: var(--white); color: var(--maroon); font-size: 11px; font-weight: 700; cursor: pointer; transition: background .2s ease, border-color .2s ease; }
 .back-button:hover { background: #f6e8dd; border-color: var(--maroon); }
 .button-small { min-height: 44px; padding-inline: 20px; }
-.notification-pill, .user-chip { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 99px; padding: 5px 13px; background: var(--white); font-size: 13px; font-weight: 600; }
+.notification-pill, .user-chip { position: relative; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 99px; padding: 5px 13px; background: var(--white); font-size: 13px; font-weight: 600; }
 .notification-icon { font-size: 18px; color: var(--maroon); }
 .user-chip { gap: 9px; padding-left: 5px; }
-.avatar { width: 31px; height: 31px; display: inline-grid; place-items: center; flex: 0 0 auto; border-radius: 50%; background: var(--cream); color: var(--maroon); font-size: 10px; font-weight: 700; }
-.chevron { color: var(--muted); }
+.avatar { width: 31px; height: 31px; min-width: 31px; min-height: 31px; aspect-ratio: 1 / 1; display: inline-grid; place-items: center; flex: 0 0 auto; overflow: hidden; border-radius: 50%; background: var(--cream); color: var(--maroon); font-size: 10px; font-weight: 700; }
+.avatar img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; border-radius: 50%; object-fit: cover; object-position: center; }
 .site-footer { position: relative; z-index: 0; overflow: hidden; isolation: isolate; padding: 35px 24px 38px; background: #2b0509; color: #F6E3B0; text-align: center; font-size: 12px; }
 .site-footer span { padding-inline: 5px; color: #F6E3B0; }
 
@@ -388,6 +391,15 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
 .conversation-row > .unread-dot { position: absolute; right: 10px; bottom: 14px; }
 .chat-panel { min-width: 0; display: flex; flex-direction: column; padding: 0 20px 12px; }
 .chat-header { min-height: 66px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f0e8d9; }
+.chat-listing-preview { display: flex; align-items: center; gap: 12px; min-height: 74px; border-bottom: 1px solid #f0e8d9; color: inherit; text-decoration: none; }
+.chat-listing-preview > img, .chat-listing-placeholder { width: 52px; height: 52px; flex: 0 0 auto; border-radius: 9px; object-fit: cover; background: #f3ecdf; }
+.chat-listing-placeholder { display: grid; place-items: center; color: var(--maroon); font-size: 10px; font-weight: 700; }
+.chat-listing-copy { min-width: 0; display: grid; gap: 3px; }
+.chat-listing-copy small { color: #625750; font-size: 8px; font-weight: 700; letter-spacing: .7px; }
+.chat-listing-copy strong { overflow: hidden; color: var(--deep-maroon); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.chat-listing-copy > span { color: #625750; font-size: 10px; }
+.chat-listing-link { margin-left: auto; color: var(--maroon); font-size: 10px; font-weight: 700; white-space: nowrap; }
+.chat-listing-preview:hover .chat-listing-link { text-decoration: underline; }
 .chat-header > span:nth-child(2) { display: grid; gap: 4px; }
 .chat-header strong { color: var(--deep-maroon); font-size: 12px; }
 .chat-header small { color: #625750; font-size: 9px; }
@@ -411,7 +423,13 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
 
 .dashboard-heading { display: flex; align-items: end; justify-content: space-between; }
 .profile-card { position: relative; display: flex; align-items: center; gap: 17px; border: 1px solid var(--line); border-radius: 19px; padding: 22px; background: var(--white); }
-.profile-avatar { width: 62px; height: 62px; font-size: 16px; }
+.profile-avatar { width: 62px; height: 62px; min-width: 62px; min-height: 62px; aspect-ratio: 1 / 1; font-size: 16px; }
+.profile-photo-button { display: inline-flex; position: relative; margin-top: 8px; color: var(--maroon); font-size: 10px; font-weight: 700; cursor: pointer; }
+.profile-photo-button input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.profile-photo-button:focus-within { outline: 2px solid var(--maroon); outline-offset: 3px; border-radius: 2px; }
+.profile-photo-button.is-uploading { color: var(--muted); cursor: wait; }
+.profile-photo-message { display: block; margin-top: 5px; color: #416437; font-size: 10px; }
+.profile-photo-error { color: #8f2c1c; }
 .profile-info h2 { margin: 0 0 4px; color: var(--deep-maroon); font-size: 19px; }
 .profile-info p { margin: 0 0 8px; color: #625750; font-size: 11px; }
 .verified-badge { border-radius: 99px; padding: 5px 9px; background: #e9f1e2; color: #3d6034; font-size: 9px; font-weight: 700; }
@@ -603,6 +621,7 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .content-width, .bento-grid { width: min(100% - 36px, 600px); }
   .header-inner { width: calc(100% - 34px); min-height: 72px; flex-wrap: wrap; gap: 0 12px; padding: 11px 0; }
   .brand { font-size: 16px; }
+  .brand-wordmark { width: 168px; height: 42px; }
   .brand-mark { width: 42px; height: 42px; border-radius: 11px; overflow: hidden; }
   .nav-links { order: 3; width: 100%; justify-content: space-between; gap: 6px; }
   .nav-link { min-height: 44px; font-size: 11px; }
@@ -610,7 +629,6 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .header-actions .notification-pill { min-height: 44px; min-width: 44px; justify-content: center; padding: 0; }
   .user-chip { min-height: 44px; padding: 3px 8px 3px 3px; font-size: 0; }
   .user-chip .avatar { width: 29px; height: 29px; font-size: 9px; }
-  .user-chip .chevron { display: none; }
   .login-link { font-size: 12px; }
   .button-small { min-height: 44px; padding-inline: 14px; font-size: 11px; }
   .home-hero { min-height: 395px; padding-top: 48px; }
@@ -695,6 +713,7 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .content-width, .photo-panel { width: calc(100% - 32px); }
   .header-inner { width: calc(100% - 28px); }
   .header-inner > .brand { font-size: 14px; }
+  .header-inner .brand-wordmark { width: 152px; height: 38px; }
   .header-inner .brand-mark { width: 39px; height: 39px; border-radius: 11px; overflow: hidden; }
   .nav-links { gap: 2px; }
   .nav-link { font-size: 10px; }
@@ -780,12 +799,15 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .chat-panel { min-height: 460px; padding-inline: 13px; }
   .chat-header { min-height: 58px; }
   .chat-header a { font-size: 9px; }
+  .chat-listing-preview { min-height: 66px; gap: 8px; }
+  .chat-listing-preview > img, .chat-listing-placeholder { width: 44px; height: 44px; }
+  .chat-listing-link { font-size: 9px; }
   .message-line { max-width: 89%; }
   .message-line p { font-size: 10px; }
   .dashboard-heading { align-items: start; gap: 10px; }
   .dashboard-heading .button { min-height: 44px; padding-inline: 12px; gap: 6px; font-size: 10px; white-space: nowrap; }
   .profile-card { flex-wrap: wrap; gap: 11px; padding: 15px; }
-  .profile-avatar { width: 49px; height: 49px; }
+  .profile-avatar { width: 49px; height: 49px; min-width: 49px; min-height: 49px; }
   .profile-info h2 { font-size: 16px; }
   .profile-info p { font-size: 9px; }
   .account-state { margin-left: auto; }
@@ -841,6 +863,7 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .content-width, .photo-panel { width: calc(100% - 24px); }
   .header-inner { width: calc(100% - 20px); }
   .header-inner > .brand { gap: 5px; font-size: 12px; }
+  .header-inner .brand-wordmark { width: 130px; height: 33px; }
   .header-inner .brand-mark { width: 36px; height: 36px; border-radius: 10px; overflow: hidden; }
   .nav-link { font-size: 9px; }
   .user-chip { display: none; }
@@ -1369,6 +1392,7 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
 .administrator-frame { width: min(1360px, 100%); min-height: calc(100vh - 64px); margin: 0 auto; display: flex; flex-direction: column; gap: 20px; border: 1px solid #EADFC6; border-radius: 28px; padding: 20px; background: #fff; box-shadow: 0 16px 50px rgba(43,5,9,.07); }
 .administrator-topbar { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid #F0E6D0; border-radius: 22px; padding: 10px 14px; background: #fff; }
 .admin-brand-pill, .admin-user-pill { min-height: 48px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 4px 13px 4px 5px; background: var(--ivory); color: var(--maroon); font-size: 15px; font-weight: 800; white-space: nowrap; }
+.admin-brand-wordmark { width: 200px; height: 50px; object-fit: contain; object-position: center; }
 .admin-section-links { min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; }
 .admin-section-links a { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 0 12px; color: var(--deep-maroon); font-size: 11px; font-weight: 750; text-decoration: none; white-space: nowrap; }
 .admin-section-links a:hover, .admin-section-links a.active { background: var(--maroon); color: var(--ivory); }
@@ -1538,6 +1562,7 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .administrator-frame { min-height: 100vh; padding: 9px; border: 0; border-radius: 0; }
   .administrator-topbar { gap: 8px; padding: 8px; }
   .admin-brand-pill { font-size: 12px; }
+  .admin-brand-wordmark { width: 152px; height: 38px; }
   .admin-header-actions { gap: 3px; }
   .admin-icon-button { width: 38px; height: 38px; min-height: 38px; }
   .swap-admin-sidebar { gap: 4px; padding: 14px 10px; }

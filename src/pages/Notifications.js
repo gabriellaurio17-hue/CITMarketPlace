@@ -8,21 +8,16 @@ export default function Notifications() {
   const [rows, setRows] = useState([]);
   const [notice, setNotice] = useState('');
   const load = useCallback(async () => {
-    const supabaseRows = [];
     if (isSupabaseConfigured) {
       const { data, error: queryError } = await supabase.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
       if (queryError) { setNotice(queryError.message); return; }
-      supabaseRows.push(...(data || []));
+      setRows(data || []);
+      return;
     }
-    const localRows = readStore().notifications.filter(item => item.user_id === user.id);
-    const seen = new Set();
-    const merged = [...supabaseRows, ...localRows].filter(item => {
-      if (seen.has(item.id)) return false;
-      seen.add(item.id);
-      return true;
-    });
-    merged.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-    setRows(merged);
+    const localRows = readStore().notifications
+      .filter(item => item.user_id === user.id)
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    setRows(localRows);
   }, [user.id]);
 
   useEffect(() => {
@@ -41,7 +36,9 @@ export default function Notifications() {
         const { error: updateError } = await query;
         if (updateError) { setNotice(updateError.message); return; }
       }
-      updateStore(store => store.notifications.forEach(item => { if (item.user_id === user.id && (!id || item.id === id)) item.is_read = true; }));
+      if (!isSupabaseConfigured) {
+        updateStore(store => store.notifications.forEach(item => { if (item.user_id === user.id && (!id || item.id === id)) item.is_read = true; }));
+      }
       setNotice(id ? 'Notification marked as read.' : 'All notifications marked as read.');
       await load();
     })();

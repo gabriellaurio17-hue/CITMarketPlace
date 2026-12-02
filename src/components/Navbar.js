@@ -2,6 +2,7 @@ import React, { memo } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import Logo from './Logo';
+import ProfileAvatar from './ProfileAvatar';
 
 function Navbar({ dark = false }) {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ function Navbar({ dark = false }) {
     <div className="header-actions">
       {profile?.role === 'admin' && <Link className="nav-link admin-nav-link" to="/admin">Admin</Link>}
       <Link className="notification-pill" to="/notifications"><span className="notification-icon">♧</span> Notifications</Link>
-      <Link className="user-chip nav-link" to="/dashboard"><span className="avatar">{initials}</span><span>{profile?.full_name || user.email}</span><span className="chevron" aria-hidden="true">⌄</span></Link>
+      <Link className="user-chip nav-link" to="/dashboard"><ProfileAvatar initials={initials} imageUrl={profile?.avatar_url} /><span>{profile?.full_name || user.email}</span></Link>
       <button className="logout-link" type="button" onClick={logOut}>Log out</button>
     </div>
   ) : (

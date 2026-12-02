@@ -13,6 +13,7 @@ function toListing(row) {
     category: row.categories?.name || 'Other',
     type: row.listing_type,
     owner: row.profiles?.full_name || 'CIT member',
+    ownerAvatar: row.profiles?.avatar_url || '',
     pickup: row.location,
     imageUrls: images,
     images,
@@ -86,13 +87,13 @@ export async function createMarketplaceListing(payload) {
   const { data, error } = await supabase
     .from('listings')
     .insert({ ...listingFields(payload), owner_id: payload.owner_id, category_id: category.id })
-    .select('*, categories(name), profiles(full_name), listing_images(storage_path, sort_order)')
+    .select('*, categories(name), profiles(full_name, avatar_url), listing_images(storage_path, sort_order)')
     .single();
   if (error) throw error;
   await saveListingImages(data.id, payload.owner_id, payload.imageUrls);
   const refreshed = await supabase
     .from('listings')
-    .select('*, categories(name), profiles(full_name), listing_images(storage_path, sort_order)')
+    .select('*, categories(name), profiles(full_name, avatar_url), listing_images(storage_path, sort_order)')
     .eq('id', data.id)
     .single();
   if (refreshed.error) throw refreshed.error;
@@ -112,13 +113,13 @@ export async function updateMarketplaceListing(id, ownerId, payload) {
     .update({ ...listingFields(payload), category_id: category.id })
     .eq('id', id)
     .eq('owner_id', ownerId)
-    .select('*, categories(name), profiles(full_name), listing_images(storage_path, sort_order)')
+    .select('*, categories(name), profiles(full_name, avatar_url), listing_images(storage_path, sort_order)')
     .single();
   if (error) throw error;
   await saveListingImages(data.id, ownerId, payload.imageUrls);
   const refreshed = await supabase
     .from('listings')
-    .select('*, categories(name), profiles(full_name), listing_images(storage_path, sort_order)')
+    .select('*, categories(name), profiles(full_name, avatar_url), listing_images(storage_path, sort_order)')
     .eq('id', data.id)
     .single();
   if (refreshed.error) throw refreshed.error;
@@ -127,20 +128,20 @@ export async function updateMarketplaceListing(id, ownerId, payload) {
 
 export async function createMarketplaceNotification(userId, type, message) {
   const now = new Date().toISOString();
-  const localNotification = {
-    id: `note-${Date.now()}`,
-    user_id: userId,
-    type,
-    message,
-    is_read: false,
-    created_at: now,
-  };
-  updateStore(store => {
-    store.notifications.unshift(localNotification);
-  });
   if (!isSupabaseConfigured || !supabase) {
+    updateStore(store => {
+      store.notifications.unshift({
+        id: `note-${Date.now()}`,
+        user_id: userId,
+        type,
+        message,
+        is_read: false,
+        created_at: now,
+      });
+    });
     return;
   }
+
   const { error } = await supabase.from('notifications').insert({
     user_id: userId,
     type,

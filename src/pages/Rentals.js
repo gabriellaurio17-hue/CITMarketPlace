@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { logNotification, readStore, updateStore } from '../data/localStore';
 import { createMarketplaceNotification, createMarketplaceTransaction, findMarketplaceMemberByEmail, loadMarketplaceTransactions, updateMarketplaceTransaction } from '../data/marketplaceApi';
@@ -13,19 +13,10 @@ export default function Rentals() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [invalidField, setInvalidField] = useState('');
-  const toastTimer = useRef(null);
-  const clearToastTimer = () => { if (toastTimer.current) clearTimeout(toastTimer.current); toastTimer.current = null; };
 
   useEffect(() => {
     if (error && invalidField) document.getElementById(invalidField)?.focus();
   }, [error, invalidField]);
-
-  useEffect(() => {
-    clearToastTimer();
-    if (notice || error) {
-      toastTimer.current = setTimeout(() => { setNotice(''); setError(''); }, 4000);
-    }
-  }, [notice, error]);
 
   const load = useCallback(async () => {
     if (isSupabaseConfigured) {
@@ -212,14 +203,8 @@ export default function Rentals() {
 
   return <div className="content-width standard-page" role="main">
     <div className="page-heading"><span className="eyebrow">KEEP THE GOOD THINGS MOVING</span><h1>Rental<br />check-in<span>.</span></h1><p>A clear view of what’s out, what’s due, and what’s back.</p></div>
-    {(notice || error) && (
-      <div className="toast-wrap" role={error ? 'alert' : 'status'} aria-live="polite" id={error ? 'rental-form-error' : undefined}>
-        <div className={`toast ${error ? 'error' : 'success'}`}>
-          {error || notice}
-          <button onClick={() => { setNotice(''); setError(''); }} aria-label="Dismiss">✕</button>
-        </div>
-      </div>
-    )}
+    {error && <p className="admin-alert" role="alert" id="rental-form-error">{error}</p>}
+    {notice && <p className="admin-notice" role="status">{notice}</p>}
     <section className="table-card"><div className="table-heading"><div><h2>Your rentals</h2><p>Meet up, exchange in person, and keep this list up to date.</p></div><span className="table-count">{rows.length} rentals</span></div>
       <div className="table-scroll"><table><thead><tr><th>ITEM</th><th>RENTER</th><th>START</th><th>END</th><th>DEPOSIT</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>
         {rows.map(item => <tr key={item.id}><td><strong>{item.listings?.title}</strong><small>CIT Marketplace</small></td><td>{item.renter?.full_name || readStore().accounts.find(account => account.id === item.buyer_id)?.full_name}</td><td>{item.start_date}</td><td>{item.end_date}</td><td>{formatCurrency(item.deposit_amount)} · {item.deposit_status}</td><td><span className={`status-pill status-${item.status}`}>{item.status}</span></td><td>{item.status === 'pending' && item.seller_id === user.id && <><button className="return-button" onClick={() => approve(item.id)}>Approve</button><button className="text-button" onClick={() => reject(item.id)}>Reject</button></>}{['ongoing','overdue','approved'].includes(item.status) && item.seller_id === user.id && <button className="return-button" onClick={() => returned(item.id)}>Mark returned</button>}{item.status === 'returned' && item.seller_id === user.id && <button className="return-button" onClick={() => completeRental(item.id)}>Complete rental</button>}</td></tr>)}

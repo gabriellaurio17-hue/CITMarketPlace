@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getBrowseListings, readStore } from '../data/localStore';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
-const LISTING_SELECT = '*, categories(name), profiles(full_name), listing_images(storage_path, sort_order)';
+const LISTING_SELECT = '*, categories(name), profiles(full_name, avatar_url), listing_images(storage_path, sort_order)';
 
 function mapListing(row) {
   const images = [...(row.listing_images || [])]
@@ -16,6 +16,7 @@ function mapListing(row) {
     category: row.categories?.name || 'Other',
     type: row.listing_type,
     owner: row.profiles?.full_name || 'CIT member',
+    ownerAvatar: row.profiles?.avatar_url || '',
     pickup: row.location,
     imageUrls: images,
     images,
@@ -52,8 +53,16 @@ export default function useMarketplaceListings({ visibleOnly = true } = {}) {
     setError('');
     if (!isSupabaseConfigured || !supabase) {
       const store = readStore();
-      const listings = visibleOnly ? getBrowseListings() : store.listings;
-      setListings(addSellerRatings(listings, store.reviews || []));
+      const listings = (visibleOnly ? getBrowseListings() : store.listings)
+        .slice()
+        .sort((first, second) =>
+          new Date(second.created_at || 0).getTime() -
+          new Date(first.created_at || 0).getTime()
+        );
+      setListings(addSellerRatings(listings.map(listing => ({
+        ...listing,
+        ownerAvatar: store.accounts.find(account => account.id === listing.owner_id)?.avatar_url || '',
+      })), store.reviews || []));
       setLoading(false);
       return;
     }

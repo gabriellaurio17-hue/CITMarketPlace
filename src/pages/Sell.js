@@ -5,6 +5,7 @@ import { addListing, categories, readStore, updateStore } from '../data/localSto
 import { createMarketplaceListing, updateMarketplaceListing } from '../data/marketplaceApi';
 import useMarketplaceListings from '../hooks/useMarketplaceListings';
 import { isSupabaseConfigured } from '../lib/supabase';
+import ProfileAvatar from '../components/ProfileAvatar';
 const initialForm = { title: '', description: '', category: '', condition: 'Good', type: 'sale', price: '', deposit: '', pickup: '', rentalTerms: '' };
 export default function Sell() {
   const [form, setForm] = useState(initialForm); const [photos, setPhotos] = useState([]); const [error, setError] = useState(''); const [photoError, setPhotoError] = useState(''); const [success, setSuccess] = useState(false); const errorRef = useRef(null);
@@ -84,6 +85,6 @@ export default function Sell() {
       {photos.length > 0 && <ul className="selected-photo-list">{photos.map(photo => <li key={photo.name}><img src={photo.src} alt={photo.name} className="photo-preview" /><span className="photo-name">{photo.name}</span></li>)}</ul>}
       <div className="pending-note"><span>✳</span><p><strong>New listings start Pending.</strong><br/>An admin must approve the listing before other people can find it.</p></div>
       <button type="submit" className="button submit-listing">{editId ? 'Save changes' : 'Submit for approval'} <span aria-hidden="true">↗</span></button>
-    </form><aside className="sell-aside"><div className="sell-tip"><span className="tip-icon">✳</span><span className="eyebrow">A LITTLE TIP</span><h3>Good listings make good connections.</h3><p>Be clear about condition, choose a public campus meetup spot, and keep payment offline.</p></div><div className="seller-preview"><span className="bento-label">YOUR CAMPUS PROFILE</span><div className="preview-profile"><span className="avatar avatar-large">{profile?.full_name?.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()}</span><span><strong>{profile?.full_name}</strong><small>Demo member</small></span></div><p>Your account uses your @cit.edu email.</p></div></aside></div>
+    </form><aside className="sell-aside"><div className="sell-tip"><span className="tip-icon">✳</span><span className="eyebrow">A LITTLE TIP</span><h3>Good listings make good connections.</h3><p>Be clear about condition, choose a public campus meetup spot, and keep payment offline.</p></div><div className="seller-preview"><span className="bento-label">YOUR CAMPUS PROFILE</span><div className="preview-profile"><ProfileAvatar className="avatar-large" initials={profile?.full_name?.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()} imageUrl={profile?.avatar_url} /><span><strong>{profile?.full_name}</strong><small>Demo member</small></span></div><p>Your account uses your @cit.edu email.</p></div></aside></div>
   </div>;
 }

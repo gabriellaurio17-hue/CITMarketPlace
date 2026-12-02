@@ -4,6 +4,45 @@ import { useAuth } from '../auth/AuthContext';
 import { readStore, updateStore } from '../data/localStore';
 import { createMarketplaceNotification } from '../data/marketplaceApi';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import ProfileAvatar from '../components/ProfileAvatar';
+import formatCurrency from '../utils/formatCurrency';
+
+function ListingPreview({ listing, listingId, fallbackTitle }) {
+  if (!listingId && !fallbackTitle) return null;
+  const storedImage = listing?.listing_images?.slice().sort((first, second) =>
+    (first.sort_order || 0) - (second.sort_order || 0)
+  )[0]?.storage_path;
+  const image = listing?.imageUrls?.[0]
+    || listing?.images?.[0]
+    || (storedImage && supabase
+      ? supabase.storage.from('listing-images').getPublicUrl(storedImage).data.publicUrl
+      : '');
+  const typeLabel = listing?.listing_type === 'rent'
+    ? 'For rent'
+    : listing?.listing_type === 'both'
+      ? 'For sale or rent'
+      : listing?.listing_type === 'sale'
+        ? 'For sale'
+        : '';
+  const details = [
+    typeLabel,
+    listing?.price != null ? formatCurrency(listing.price) : '',
+  ].filter(Boolean).join(' · ');
+
+  return (
+    <Link className="chat-listing-preview" to={listingId ? `/items/${listingId}` : '/browse'}>
+      {image
+        ? <img src={image} alt="" />
+        : <span className="chat-listing-placeholder" aria-hidden="true">Item</span>}
+      <span className="chat-listing-copy">
+        <small>ABOUT THIS ITEM</small>
+        <strong>{listing?.title || fallbackTitle || 'Marketplace item'}</strong>
+        {details && <span>{details}</span>}
+      </span>
+      <span className="chat-listing-link">View item ↗</span>
+    </Link>
+  );
+}
 
 function LocalMessages() {
   const { user } = useAuth();
@@ -38,6 +77,7 @@ function LocalMessages() {
   const messages = store.messages.filter(row => row.conversation_id === activeId);
   const other = active?.members.find(id => id !== user.id);
   const member = store.accounts.find(row => row.id === other);
+  const activeListing = store.listings.find(row => row.id === active?.listing_id);
   const filtered = conversations.filter(row => `${row.title} ${store.accounts.find(account => account.id === row.members.find(id => id !== user.id))?.full_name || ''}`.toLowerCase().includes(search.toLowerCase()));
   return (
     <main className="content-width standard-page messages-page">
@@ -45,10 +85,11 @@ function LocalMessages() {
       <section className="messages-shell"><aside className="conversation-panel"><div className="conversation-top"><h2>Inbox</h2></div><label className="conversation-search"><input aria-label="Search conversations" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search messages" /></label>
         {filtered.map(conversation => {
           const participant = store.accounts.find(account => account.id === conversation.members.find(id => id !== user.id));
-          return <button type="button" key={conversation.id} className={`conversation-row${conversation.id === activeId ? ' conversation-active' : ''}`} onClick={() => setActiveId(conversation.id)}><span className="avatar">{participant?.full_name?.split(' ').map(part => part[0]).join('') || 'CIT'}</span><span className="conversation-copy"><strong>{participant?.full_name || 'CIT member'}</strong><small>{conversation.title}</small></span></button>;
+          return <button type="button" key={conversation.id} className={`conversation-row${conversation.id === activeId ? ' conversation-active' : ''}`} onClick={() => setActiveId(conversation.id)}><ProfileAvatar initials={participant?.full_name?.split(' ').map(part => part[0]).join('') || 'CIT'} imageUrl={participant?.avatar_url} /><span className="conversation-copy"><strong>{participant?.full_name || 'CIT member'}</strong><small>{conversation.title}</small></span></button>;
         })}
       </aside><div className="chat-panel">{active ? <>
-        <header className="chat-header"><span className="avatar">{member?.full_name?.split(' ').map(part => part[0]).join('')}</span><span><strong>{member?.full_name || 'CIT member'}</strong></span><Link to={`/items/${active.listing_id}`}>View item <span aria-hidden="true">↗</span></Link></header>
+        <ListingPreview listing={activeListing} listingId={active.listing_id} fallbackTitle={active.title} />
+        <header className="chat-header"><ProfileAvatar initials={member?.full_name?.split(' ').map(part => part[0]).join('') || 'CIT'} imageUrl={member?.avatar_url} /><span><strong>{member?.full_name || 'CIT member'}</strong></span></header>
         <div className="chat-messages" role="log">{messages.map(message => <div key={message.id} className={`message-line${message.sender_id === user.id ? ' own-message' : ''}`}><p>{message.content}</p></div>)}</div>
         <form className="message-form" onSubmit={event => { event.preventDefault(); if (!draft.trim()) return; updateStore(current => current.messages.push({ id: `msg-${Date.now()}`, conversation_id: active.id, sender_id: user.id, content: draft.trim(), created_at: new Date().toISOString(), read_by: [] })); setDraft(''); }}>
           <input value={draft} onChange={event => setDraft(event.target.value)} placeholder="Write a message..." /><button type="submit" aria-label="Send message">↑</button>
@@ -73,7 +114,7 @@ function RemoteMessages() {
     setError('');
     const { data, error: loadError } = await supabase
       .from('conversations')
-      .select('*, listings(title)')
+      .select('*, listings(title,price,listing_type,listing_images(storage_path,sort_order))')
       .contains('member_ids', [user.id])
       .order('updated_at', { ascending: false });
     if (loadError) { setError(loadError.message); return; }
@@ -85,7 +126,7 @@ function RemoteMessages() {
     if (listingId && sellerId && sellerId !== user.id) {
       let conversation = rows.find(row => row.listing_id === listingId && row.member_ids.includes(sellerId));
       if (!conversation) {
-        const { data: listing, error: listingError } = await supabase.from('listings').select('title,owner_id').eq('id', listingId).single();
+        const { data: listing, error: listingError } = await supabase.from('listings').select('title,price,listing_type,owner_id,listing_images(storage_path,sort_order)').eq('id', listingId).single();
         if (listingError) { setError(listingError.message); return; }
         if (listing.owner_id !== sellerId || listing.owner_id === user.id) {
           setError('This listing owner could not be verified.');
@@ -100,14 +141,14 @@ function RemoteMessages() {
             title: listing.title || 'Marketplace conversation',
             member_ids: [user.id, listing.owner_id],
           }, { onConflict: 'listing_id,buyer_id', ignoreDuplicates: true })
-          .select('*, listings(title)')
+          .select('*, listings(title,price,listing_type,listing_images(storage_path,sort_order))')
           .maybeSingle();
         if (createError) { setError(createError.message); return; }
         conversation = created;
         if (!conversation) {
           const { data: existing, error: existingError } = await supabase
             .from('conversations')
-            .select('*, listings(title)')
+            .select('*, listings(title,price,listing_type,listing_images(storage_path,sort_order))')
             .eq('listing_id', listingId)
             .eq('buyer_id', user.id)
             .maybeSingle();
@@ -127,7 +168,7 @@ function RemoteMessages() {
 
     const ids = [...new Set(rows.flatMap(row => row.member_ids || []).concat(conversationIds(rows, listingId, sellerId)))];
     if (ids.length) {
-      const { data: profileRows, error: profilesError } = await supabase.from('profiles').select('id,full_name').in('id', ids);
+      const { data: profileRows, error: profilesError } = await supabase.from('profiles').select('id,full_name,avatar_url').in('id', ids);
       if (profilesError) { setError(profilesError.message); return; }
       setProfiles(Object.fromEntries((profileRows || []).map(row => [row.id, row])));
     }
@@ -181,10 +222,11 @@ function RemoteMessages() {
         {filtered.length ? filtered.map(conversation => {
           const participantId = conversation.member_ids?.find(id => id !== user.id);
           const participant = profiles[participantId];
-          return <button type="button" key={conversation.id} className={`conversation-row${conversation.id === activeId ? ' conversation-active' : ''}`} onClick={() => setActiveId(conversation.id)}><span className="avatar">{participant?.full_name?.split(' ').map(part => part[0]).join('') || 'CIT'}</span><span className="conversation-copy"><strong>{participant?.full_name || 'CIT member'}</strong><small>{conversation.title || conversation.listings?.title}</small></span></button>;
+          return <button type="button" key={conversation.id} className={`conversation-row${conversation.id === activeId ? ' conversation-active' : ''}`} onClick={() => setActiveId(conversation.id)}><ProfileAvatar initials={participant?.full_name?.split(' ').map(part => part[0]).join('') || 'CIT'} imageUrl={participant?.avatar_url} /><span className="conversation-copy"><strong>{participant?.full_name || 'CIT member'}</strong><small>{conversation.title || conversation.listings?.title}</small></span></button>;
         }) : <div className="empty-state"><p>{search ? 'No matching conversations.' : 'No conversations yet. Open a listing to message its owner.'}</p></div>}
       </aside><div className="chat-panel">{active ? <>
-        <header className="chat-header"><span className="avatar">{other?.full_name?.split(' ').map(part => part[0]).join('') || 'CIT'}</span><span><strong>{other?.full_name || 'CIT member'}</strong></span><Link to={`/items/${active.listing_id}`}>View item <span aria-hidden="true">↗</span></Link></header>
+        <ListingPreview listing={active.listings} listingId={active.listing_id} fallbackTitle={active.title} />
+        <header className="chat-header"><ProfileAvatar initials={other?.full_name?.split(' ').map(part => part[0]).join('') || 'CIT'} imageUrl={other?.avatar_url} /><span><strong>{other?.full_name || 'CIT member'}</strong></span></header>
         <div className="chat-messages" role="log">{messages.map(message => <div key={message.id} className={`message-line${message.sender_id === user.id ? ' own-message' : ''}`}><p>{message.content}</p></div>)}</div>
         <form className="message-form" onSubmit={send}><input value={draft} onChange={event => setDraft(event.target.value)} placeholder="Write a message..." /><button type="submit" aria-label="Send message">↑</button></form>
       </> : <div className="empty-state"><h2>Select a conversation</h2><p>Choose a chat or open a listing to message its owner.</p></div>}</div></section>

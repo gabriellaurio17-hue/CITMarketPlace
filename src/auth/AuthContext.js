@@ -90,6 +90,32 @@ export function AuthProvider({ children }) {
     return result.profile;
   }, [applyAuthUser, authUser, profile]);
 
+  const updateProfile = useCallback(async updates => {
+    if (isSupabaseConfigured) {
+      if (!authUser) return { profile: null, error: new Error('You must be signed in to update your profile.') };
+      const { error } = await supabase
+        .from('profiles')
+        .update(updates)
+        .eq('id', authUser.id);
+      if (error) return { profile: null, error };
+      return applyAuthUser(authUser);
+    }
+
+    let updatedProfile = null;
+    updateStore(store => {
+      const account = store.accounts.find(item => item.id === profile?.id);
+      if (account) {
+        Object.assign(account, updates);
+        updatedProfile = { ...account };
+      }
+    });
+    if (!updatedProfile) {
+      return { profile: null, error: new Error('Your marketplace profile could not be found.') };
+    }
+    setProfile(updatedProfile);
+    return { profile: updatedProfile, error: null };
+  }, [applyAuthUser, authUser, profile]);
+
   const value = useMemo(() => ({
     user: isSupabaseConfigured
       ? (authUser ? { id: authUser.id, email: authUser.email } : null)
@@ -98,6 +124,7 @@ export function AuthProvider({ children }) {
     loading,
     profileError,
     refreshProfile,
+    updateProfile,
     signIn: async (email, password) => {
       if (isSupabaseConfigured) {
         const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
@@ -154,7 +181,7 @@ export function AuthProvider({ children }) {
       setProfile(null);
       return { error: null };
     },
-  }), [applyAuthUser, authUser, loading, profile, profileError, refreshProfile]);
+  }), [applyAuthUser, authUser, loading, profile, profileError, refreshProfile, updateProfile]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import BackdropImage from '../components/BackdropImage';
 import ListingCard from '../components/ListingCard';
@@ -6,15 +6,11 @@ import Watermark from '../components/Watermark';
 import useMarketplaceListings from '../hooks/useMarketplaceListings';
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState('all');
   const [searchType, setSearchType] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
   const { listings, loading, error } = useMarketplaceListings();
-  const freshListings = useMemo(
-    () => listings.filter((listing) => activeTab === 'all' || listing.type === 'both' || listing.type === (activeTab === 'sale' ? 'sale' : 'rent')),
-    [activeTab, listings]
-  );
+  const freshListings = listings.slice(0, 5);
 
   const openBrowse = (event) => {
     event.preventDefault();
@@ -77,9 +73,6 @@ export default function Home() {
         <div className="section-heading">
           <div><span className="eyebrow">A FEW GOOD FINDS</span><h2>Fresh on campus<span>.</span></h2></div>
           <Link className="text-link" to="/browse">See everything <span aria-hidden="true">↗</span></Link>
-        </div>
-        <div className="tabs" role="group" aria-label="Filter featured listings">
-          {[['all', 'All'], ['sale', 'For sale'], ['rent', 'For rent']].map(([value, label]) => <button type="button" aria-pressed={activeTab === value} className={activeTab === value ? 'tab active-tab' : 'tab'} key={value} onClick={() => setActiveTab(value)}>{label}</button>)}
         </div>
         {error && <p className="admin-alert" role="alert">Couldn’t load listings: {error}</p>}
         {loading ? <p className="admin-empty">Finding the latest campus listings…</p> : freshListings.length ? <div className="listing-grid">{freshListings.map((listing) => <ListingCard key={listing.id} listing={listing} />)}</div> : <p className="admin-empty">No approved listings yet. Check back soon.</p>}

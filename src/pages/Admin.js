@@ -13,6 +13,25 @@ const tabs = [
   { id: 'logs', label: 'Moderation Log' },
 ];
 
+function formatModerationAction(action = '') {
+  const labels = {
+    reports_warn_user: 'Warning sent',
+    warn_user: 'Warning sent',
+    reports_delete_item: 'Reported item deleted',
+    reports_delete_user: 'Reported user deleted',
+    reports_dismissed: 'Report dismissed',
+    listings_approve: 'Listing approved',
+    listings_reject: 'Listing rejected',
+    listings_delete: 'Listing deleted',
+    accounts_verify: 'Account verified',
+    accounts_decline: 'Account verification declined',
+  };
+
+  return labels[action] || action
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, character => character.toUpperCase());
+}
+
 function Metric({ label, value, icon }) {
   return <article className="swap-metric-card"><div className="swap-metric-top"><span>{label}</span><span className="swap-metric-icon"><Icon name={icon} size={19} /></span></div><strong className="swap-metric-number">{value}</strong></article>;
 }
@@ -190,7 +209,15 @@ export default function Admin({ section }) {
           setReportAction(null);
           setDismissReason('');
           const target = row.title || row.full_name || 'Report';
-          setNotice(`${target}: ${action === 'delete' ? 'deleted' : action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : action === 'verify' ? 'verified' : action === 'decline' ? 'declined' : action}.`);
+          setNotice(action === 'delete_item'
+            ? 'The reported item was deleted.'
+            : action === 'delete_user'
+              ? 'The reported user was deleted.'
+              : action === 'warn_user'
+                ? 'Warning sent to the reported user.'
+                : action === 'dismissed'
+                  ? 'The report was dismissed.'
+                  : `${target}: ${{ approve: 'approved', reject: 'rejected', delete: 'deleted', verify: 'verified', decline: 'declined' }[action] || formatModerationAction(`${section}_${action}`).toLowerCase()}.`);
         } catch (saveError) {
           setError(`Could not save this action. ${saveError.message || 'Please try again.'}`);
         }
@@ -302,7 +329,15 @@ export default function Admin({ section }) {
       setReportAction(null);
       setDismissReason('');
       const target = row.title || row.full_name || 'Report';
-      setNotice(`${target}: ${action === 'delete' ? 'deleted' : action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : action === 'verify' ? 'verified' : action === 'decline' ? 'declined' : action}.`);
+      setNotice(action === 'delete_item'
+        ? 'The reported item was deleted.'
+        : action === 'delete_user'
+          ? 'The reported user was deleted.'
+          : action === 'warn_user'
+            ? 'Warning sent to the reported user.'
+            : action === 'dismissed'
+              ? 'The report was dismissed.'
+              : `${target}: ${{ approve: 'approved', reject: 'rejected', delete: 'deleted', verify: 'verified', decline: 'declined' }[action] || formatModerationAction(`${section}_${action}`).toLowerCase()}.`);
     } catch (saveError) {
       setError(`Could not save this action in your browser. ${saveError.message || 'Please try again.'}`);
     }
@@ -311,7 +346,7 @@ export default function Admin({ section }) {
   const exportLog = () => {
     const csv = [
       ['Time', 'Action', 'Target'],
-      ...live.logs.map(item => [item.created_at, item.action, item.target_id]),
+      ...live.logs.map(item => [item.created_at, formatModerationAction(item.action), item.target_id]),
     ].map(row => row.map(value => `"${String(value || '').replaceAll('"', '""')}"`).join(',')).join('\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     const anchor = document.createElement('a');
@@ -380,7 +415,7 @@ export default function Admin({ section }) {
                       <td>{row.id}</td><td>{row.target_type} · {row.target_id}</td><td>{row.reason}</td><td>{row.reporter_name}</td><td>{new Date(row.created_at).toLocaleDateString()}</td>
                       <td className="swap-table-actions"><button type="button" className="swap-action-secondary" onClick={() => { setPreview(row); setPreviewOpen(true); }}>Preview</button><button type="button" className="swap-action-primary" onClick={() => { setReportAction({ report: row, type: 'resolve' }); }}>Resolve</button><button type="button" className="swap-action-secondary" onClick={() => { setReportAction({ report: row, type: 'dismiss' }); setDismissReason(''); }}>Dismiss</button></td>
                     </> : <>
-                      <td>{new Date(row.created_at).toLocaleString()}</td><td>{row.admin?.full_name || 'Administrator'}</td><td>{row.action}</td><td>{row.target_type} · {row.target_id}</td><td>{row.note || '—'} <button type="button" className="swap-action-secondary" onClick={() => { setPreview(row); setPreviewOpen(true); }}>See context</button></td>
+                      <td>{new Date(row.created_at).toLocaleString()}</td><td>{row.admin?.full_name || 'Administrator'}</td><td>{formatModerationAction(row.action)}</td><td>{row.target_type} · {row.target_id}</td><td>{row.note || '—'} <button type="button" className="swap-action-secondary" onClick={() => { setPreview(row); setPreviewOpen(true); }}>See context</button></td>
                     </>}
                   </tr>
                 ))}
@@ -473,7 +508,7 @@ export default function Admin({ section }) {
                 <h2>Moderation Log</h2>
                 <p className="swap-preview-meta"><strong>Time:</strong> {new Date(preview.created_at).toLocaleString()}</p>
                 <p className="swap-preview-meta"><strong>Administrator:</strong> {preview.admin?.full_name || 'Administrator'}</p>
-                <p className="swap-preview-meta"><strong>Action:</strong> {preview.action}</p>
+                <p className="swap-preview-meta"><strong>Action:</strong> {formatModerationAction(preview.action)}</p>
                 <p className="swap-preview-meta"><strong>Target:</strong> {preview.target_type} · {preview.target_id}</p>
                 <p className="swap-preview-meta"><strong>Note:</strong> {preview.note || '—'}</p>
                 <div className="swap-preview-actions">

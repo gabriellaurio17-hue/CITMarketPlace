@@ -4,6 +4,8 @@ import { useAuth } from '../auth/AuthContext';
 import { readStore } from '../data/localStore';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import Dashboard from './Dashboard';
+import ProfileAvatar from '../components/ProfileAvatar';
+import ProfilePhotoUpload from '../components/ProfilePhotoUpload';
 
 export default function FacultyStaffDashboard() {
   const { user, profile } = useAuth();
@@ -58,7 +60,7 @@ export default function FacultyStaffDashboard() {
   return <main className="content-width standard-page dashboard-page faculty-dashboard">
     <div className="page-heading dashboard-heading"><div><span className="eyebrow">FACULTY &amp; STAFF CAMPUS CORNER</span><h1>Welcome,<br />{name.split(' ')[0]}<span>.</span></h1><p>Your CIT community marketplace at a glance.</p></div><Link className="button" to="/sell">＋ New listing</Link></div>
     {summaryError && <p className="admin-alert" role="alert">Could not load your account summary. {summaryError}</p>}
-    <section className="profile-card"><span className="avatar profile-avatar">{name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()}</span><div className="profile-info"><h2>{name}</h2><p>{user.email}</p><span className="verified-badge">{profile?.classification} account</span></div><div className="account-state"><i /> ACCOUNT STATUS<strong>{profile?.account_status || 'active'}</strong></div><Link to="/notifications" className="profile-notifications">{summary.unread} unread notifications ↗</Link></section>
+    <section className="profile-card"><ProfileAvatar className="profile-avatar" initials={name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()} imageUrl={profile?.avatar_url} /><div className="profile-info"><h2>{name}</h2><p>{user.email}</p><span className="verified-badge">{profile?.classification} account</span><ProfilePhotoUpload avatarUrl={profile?.avatar_url} /></div><div className="account-state"><i /> ACCOUNT STATUS<strong>{profile?.account_status || 'active'}</strong></div><Link to="/notifications" className="profile-notifications">{summary.unread} unread notifications ↗</Link></section>
     <section className="stats-grid" aria-label="Faculty and staff account summary"><article className="stat-card"><span>YOUR LISTINGS</span><strong>{summary.listings}</strong><small>Items shared with the CIT community</small></article><article className="stat-card"><span>RENTAL RECORDS</span><strong>{summary.rentals}</strong><small>Arrangements you are part of</small></article><article className="stat-card"><span>UNREAD NOTIFICATIONS</span><strong>{summary.unread}</strong><small>Updates for your account</small></article></section>
     <section className="dashboard-section"><div className="section-heading small-heading"><div><span className="eyebrow">FACULTY &amp; STAFF WORKSPACE</span><h2>Marketplace tools</h2></div></div><div className="stats-grid faculty-tools"><Link className="stat-card" to="/browse"><span>DISCOVER</span><strong>Browse listings ↗</strong><small>Find items shared by campus members</small></Link><Link className="stat-card" to="/sell"><span>CONTRIBUTE</span><strong>Manage listings ↗</strong><small>Post or update an item for the community</small></Link><Link className="stat-card" to="/rentals"><span>COORDINATE</span><strong>Rental check-in ↗</strong><small>Track campus handoffs and returns</small></Link><Link className="stat-card" to="/messages"><span>CONNECT</span><strong>Messages ↗</strong><small>Arrange an in-person exchange</small></Link></div></section>
     <Dashboard embedded />

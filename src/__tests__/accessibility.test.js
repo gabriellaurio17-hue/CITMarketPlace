@@ -16,15 +16,13 @@ afterEach(() => {
   localStorage.clear();
 });
 
-test('featured listing filters expose their selected state', () => {
+test('homepage shows only the five latest approved listings without featured filters', () => {
   render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><Home /></MemoryRouter>);
 
-  const filters = within(screen.getByRole('group', { name: 'Filter featured listings' }));
-  const saleFilter = filters.getByRole('button', { name: 'For sale' });
-  expect(saleFilter).toHaveAttribute('aria-pressed', 'false');
-
-  fireEvent.click(saleFilter);
-  expect(saleFilter).toHaveAttribute('aria-pressed', 'true');
+  const freshSection = screen.getByRole('heading', { name: /Fresh on campus/ }).closest('.fresh-section');
+  expect(freshSection.querySelector('.tabs')).not.toBeInTheDocument();
+  expect(freshSection.querySelectorAll('.listing-card')).toHaveLength(5);
+  expect(freshSection.querySelector('.listing-card')).toHaveTextContent('Digital Multimeter');
 });
 
 function CurrentSearch() {
