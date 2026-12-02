@@ -63,7 +63,7 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea { border-colo
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--maroon); font-size: 18px; font-weight: 700; letter-spacing: -.7px; white-space: nowrap; }
 .brand-mark { width: 46px; height: 46px; color: var(--maroon); flex: 0 0 auto; border-radius: 12px; overflow: hidden; }
-.brand-wordmark { width: 200px; height: 50px; flex: 0 0 auto; object-fit: contain; object-position: center; }
+.brand-wordmark { width: clamp(130px, 22vw, 200px); height: auto; flex: 0 0 auto; object-fit: contain; object-position: center; }
 .brand-light { color: var(--ivory); }
 .nav-links { display: flex; align-items: center; gap: 29px; }
 .nav-link { position: relative; min-height: 44px; display: inline-flex; align-items: center; color: #625750; font-size: 14px; font-weight: 500; }
@@ -490,7 +490,6 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
 .site-header-dark .nav-link::after { background: var(--gold); }
 .report-button { min-height: 44px; display: inline-flex; align-items: center; border: 1px solid rgba(227,184,75,.55); border-radius: 99px; padding: 0 15px; color: var(--cream); font-size: 11px; font-weight: 600; }
 .item-detail-page { min-height: 100vh; overflow: hidden; background: radial-gradient(ellipse at 8% 70%, rgba(201,111,44,.35), transparent 33%), linear-gradient(125deg, #270407, #4c0910 58%, #310509); }
-.item-detail-page .site-header { background: transparent; }
 .detail-main { width: min(1240px, calc(100% - 64px)); min-height: calc(100vh - 82px); margin: auto; padding: 24px 0 23px; }
 .not-found-state { min-height: 65vh; display: flex; flex-direction: column; align-items: start; justify-content: center; }
 .not-found-state .eyebrow { color: var(--gold); }
@@ -567,9 +566,10 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
 
 .mobile-flow-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px 16px; background: #bfa3a1; }
 .phone-card { width: min(390px, 100%); min-height: min(790px, calc(100vh - 76px)); position: relative; overflow: hidden; border-radius: 35px; background: var(--ivory); box-shadow: 0 24px 70px rgba(43,5,9,.2); }
-.phone-topbar { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+.phone-topbar { height: 64px; display: flex; align-items: center; justify-content: flex-start; padding: 0 20px; }
 .phone-topbar > button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--maroon); font-size: 19px; cursor: pointer; }
-.phone-topbar .brand { gap: 6px; font-size: 13px; }
+.phone-topbar .brand { gap: 6px; margin-left: 8px; font-size: 13px; }
+.phone-topbar > button:last-child { margin-left: auto; }
 .phone-topbar .brand-mark { width: 36px; height: 36px; border-radius: 10px; overflow: hidden; }
 .phone-content { padding: 8px 25px 24px; }
 .mobile-item-visual { height: 277px; position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(145deg,#d9c0bb,#91716f); }
@@ -621,7 +621,6 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .content-width, .bento-grid { width: min(100% - 36px, 600px); }
   .header-inner { width: calc(100% - 34px); min-height: 72px; flex-wrap: wrap; gap: 0 12px; padding: 11px 0; }
   .brand { font-size: 16px; }
-  .brand-wordmark { width: 168px; height: 42px; }
   .brand-mark { width: 42px; height: 42px; border-radius: 11px; overflow: hidden; }
   .nav-links { order: 3; width: 100%; justify-content: space-between; gap: 6px; }
   .nav-link { min-height: 44px; font-size: 11px; }
@@ -713,7 +712,6 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .content-width, .photo-panel { width: calc(100% - 32px); }
   .header-inner { width: calc(100% - 28px); }
   .header-inner > .brand { font-size: 14px; }
-  .header-inner .brand-wordmark { width: 152px; height: 38px; }
   .header-inner .brand-mark { width: 39px; height: 39px; border-radius: 11px; overflow: hidden; }
   .nav-links { gap: 2px; }
   .nav-link { font-size: 10px; }
@@ -863,10 +861,10 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .content-width, .photo-panel { width: calc(100% - 24px); }
   .header-inner { width: calc(100% - 20px); }
   .header-inner > .brand { gap: 5px; font-size: 12px; }
-  .header-inner .brand-wordmark { width: 130px; height: 33px; }
   .header-inner .brand-mark { width: 36px; height: 36px; border-radius: 10px; overflow: hidden; }
+  .header-actions { order: 2; width: 100%; justify-content: flex-end; margin-left: 0; }
+  .user-chip { display: inline-flex; }
   .nav-link { font-size: 9px; }
-  .user-chip { display: none; }
   .bento-grid { grid-template-rows: 230px 175px 190px 205px; gap: 7px; }
   .rental-bento h3 { font-size: 13px; }
   .notifications-bento { padding: 8px; }
@@ -891,8 +889,8 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
 }
 .auth-page > .brand {
   position: absolute;
-  top: 24px;
-  left: 24px;
+  top: clamp(16px, 3vw, 24px);
+  left: clamp(16px, 3vw, 24px);
   z-index: 1;
   color: white;
 }
@@ -1084,7 +1082,6 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
 }
 @media (max-width: 520px) {
   .auth-page { padding: 88px 24px 28px; }
-  .auth-page > .brand { top: 20px; left: 20px; }
   .auth-content { margin-top: 0; }
   .auth-card { padding: 24px; }
 }
@@ -1371,7 +1368,6 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .admin-metrics { grid-template-columns: 1fr; }
   .admin-row { align-items: flex-start; flex-direction: column; gap: 12px; }
   .admin-log-row { grid-template-columns: 1fr; gap: 4px; }
-  .header-actions .notification-pill { display: none; }
   .admin-topbar { min-height: 72px; flex-wrap: wrap; gap: 10px 18px; padding: 12px 18px; }
   .admin-topbar-title { margin-right: auto; }
   .admin-topbar-title strong { font-size: 15px; }
@@ -1392,7 +1388,7 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
 .administrator-frame { width: min(1360px, 100%); min-height: calc(100vh - 64px); margin: 0 auto; display: flex; flex-direction: column; gap: 20px; border: 1px solid #EADFC6; border-radius: 28px; padding: 20px; background: #fff; box-shadow: 0 16px 50px rgba(43,5,9,.07); }
 .administrator-topbar { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid #F0E6D0; border-radius: 22px; padding: 10px 14px; background: #fff; }
 .admin-brand-pill, .admin-user-pill { min-height: 48px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 4px 13px 4px 5px; background: var(--ivory); color: var(--maroon); font-size: 15px; font-weight: 800; white-space: nowrap; }
-.admin-brand-wordmark { width: 200px; height: 50px; object-fit: contain; object-position: center; }
+.admin-brand-wordmark { width: clamp(130px, 22vw, 200px); height: auto; object-fit: contain; object-position: center; }
 .admin-section-links { min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; }
 .admin-section-links a { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 0 12px; color: var(--deep-maroon); font-size: 11px; font-weight: 750; text-decoration: none; white-space: nowrap; }
 .admin-section-links a:hover, .admin-section-links a.active { background: var(--maroon); color: var(--ivory); }
@@ -1562,7 +1558,6 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .administrator-frame { min-height: 100vh; padding: 9px; border: 0; border-radius: 0; }
   .administrator-topbar { gap: 8px; padding: 8px; }
   .admin-brand-pill { font-size: 12px; }
-  .admin-brand-wordmark { width: 152px; height: 38px; }
   .admin-header-actions { gap: 3px; }
   .admin-icon-button { width: 38px; height: 38px; min-height: 38px; }
   .swap-admin-sidebar { gap: 4px; padding: 14px 10px; }

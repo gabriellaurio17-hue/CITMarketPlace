@@ -11,7 +11,7 @@ export default function Layout() {
   return (
     <div className={dark ? 'app-shell dark-shell' : 'app-shell'}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <Navbar dark={dark} />
+      {!dark && <Navbar />}
       <div className="route-content" id="main-content" tabIndex={-1}><Outlet /></div>
       {!dark && location.pathname === '/' && (
         <footer className="site-footer">

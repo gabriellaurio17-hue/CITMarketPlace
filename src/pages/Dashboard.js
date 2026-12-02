@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { readStore, updateStore, refreshRentalStatuses } from '../data/localStore';
@@ -9,15 +9,6 @@ import ProfileAvatar from '../components/ProfileAvatar';
 import ProfilePhotoUpload from '../components/ProfilePhotoUpload';
 export default function Dashboard({ embedded = false }) {
   const { user, profile } = useAuth(); const [data, setData] = useState({ listings: [], transactions: [], reviews: [] }); const [saleForm, setSaleForm] = useState({ listing: '', buyerEmail: '' }); const [saleError, setSaleError] = useState(''); const [dataError, setDataError] = useState(''); const [feedback, setFeedback] = useState(''); const [reviewText, setReviewText] = useState(''); const [reviewRating, setReviewRating] = useState('5');
-  const toastTimer = useRef(null);
-  const clearToastTimer = () => { if (toastTimer.current) clearTimeout(toastTimer.current); toastTimer.current = null; };
-
-  useEffect(() => {
-    clearToastTimer();
-    if (feedback || dataError) {
-      toastTimer.current = setTimeout(() => { setFeedback(''); setDataError(''); }, 4000);
-    }
-  }, [feedback, dataError]);
   const load = useCallback(async () => {
     if (isSupabaseConfigured) {
       setDataError('');
@@ -188,14 +179,8 @@ export default function Dashboard({ embedded = false }) {
   const ratingRows = reviews.filter(x => x.seller_id === user.id); const rating = ratingRows.length ? (ratingRows.reduce((n, x) => n + x.rating, 0) / ratingRows.length).toFixed(1) : null;
   return <div className={`content-width standard-page dashboard-page${embedded ? ' faculty-dashboard-details' : ''}`} role={embedded ? undefined : 'main'}>
     <div className="page-heading dashboard-heading"><div><span className="eyebrow">YOUR CAMPUS CORNER</span><h1>Good to see you,<br/>{name.split(' ')[0]}<span>.</span></h1></div><Link className="button" to="/sell"><span aria-hidden="true">＋</span> New listing</Link></div>
-    {(feedback || dataError) && (
-      <div className="toast-wrap" role={dataError ? 'alert' : 'status'} aria-live="polite">
-        <div className={`toast ${dataError ? 'error' : 'success'}`}>
-          {dataError ? `Could not load your dashboard data: ${dataError}` : feedback}
-          <button onClick={() => { setFeedback(''); setDataError(''); }} aria-label="Dismiss">✕</button>
-        </div>
-      </div>
-    )}
+    {dataError && <p className="admin-alert" role="alert">Could not load your dashboard data: {dataError}</p>}
+    {feedback && <p className="admin-notice" role="status">{feedback}</p>}
     <section className="profile-card"><ProfileAvatar className="profile-avatar" initials={name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()} imageUrl={profile?.avatar_url} /><div className="profile-info"><h2>{name}</h2><p>{user.email}</p><span className="verified-badge">✓ CIT verified · {profile?.role === 'admin' ? 'Admin' : `${profile?.classification} account`}</span><ProfilePhotoUpload avatarUrl={profile?.avatar_url} /></div><div className="account-state"><i aria-hidden="true" /> ACCOUNT STATUS<strong>active</strong></div><Link to="/notifications" className="profile-notifications">View notifications <span aria-hidden="true">↗</span></Link></section>
     <section className="stats-grid"><article className="stat-card"><span>YOUR LISTINGS</span><strong>{listings.length}</strong><small>{listings.filter(x=>x.approval_status==='approved').length} approved · {listings.filter(x=>x.approval_status==='pending').length} pending</small></article><article className="stat-card"><span>ACTIVE RENTALS</span><strong>{transactions.filter(x=>x.type==='rental'&&x.status==='ongoing').length}</strong><small>Rental transactions in progress</small></article><article className="stat-card"><span>SELLER RATING</span><strong>{rating || '—'} {rating && <span aria-hidden="true">★</span>}</strong><small>{ratingRows.length ? `Based on ${ratingRows.length} completed-transaction ${ratingRows.length === 1 ? 'review' : 'reviews'}` : 'No completed-transaction reviews yet'}</small></article></section>
     <section className="dashboard-section"><div className="section-heading small-heading"><div><span className="eyebrow">WHAT YOU'VE PUT OUT THERE</span><h2>My listings</h2></div><Link className="text-link" to="/sell">Add a listing <span aria-hidden="true">↗</span></Link></div><div className="dashboard-table table-card"><div className="table-scroll"><table><thead><tr><th>LISTING</th><th>CATEGORY</th><th>PRICE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{listings.map(x=><tr key={x.id}><td data-label="Listing"><strong>{x.title}</strong><small>{x.listing_type==='rent'?'For rent':x.listing_type==='both'?'Sale or rent':'For sale'}</small></td><td>{x.category || x.categories?.name || '—'}</td><td>{formatCurrency(x.price)}{x.listing_type==='rent'?' / day':''}</td><td><span className={`status-pill status-${x.approval_status}`}>{x.approval_status} · {x.availability}</span></td><td><div className="listing-row-actions"><Link to={`/sell?edit=${x.id}`}>Edit</Link><button onClick={()=>setAvailability(x)}>{x.availability==='active'?'Mark unavailable':'Mark available'}</button><button onClick={()=>deleteListing(x)}>Delete</button></div></td></tr>)}{!listings.length&&<tr><td colSpan="5">You haven’t listed anything yet. <Link to="/sell">Create your first listing</Link>.</td></tr>}</tbody></table></div></div></section>
