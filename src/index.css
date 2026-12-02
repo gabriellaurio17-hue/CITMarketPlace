@@ -1570,3 +1570,14 @@ td small { display: block; margin-top: 4px; color: #625750; font-size: 9px; }
   .swap-table-search { flex: 1 1 130px; }
   .swap-metric-card { min-height: 132px; }
 }
+@media (max-width: 760px) {
+  .site-header .header-actions > .notification-pill {
+    display: inline-flex;
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    justify-content: center;
+    padding: 0;
+    visibility: visible;
+  }
+}
